@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>P2P Trading Interface - Professional Official Version</title>
+ <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+ <style>
+ * {
+ margin: 0;
+ padding: 0;
+ box-sizing: border-box;
+ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+ }
+
+ body {
+ background-color: #f5f5f5;
+ color: #1e2329;
+ display: flex;
+ justify-content: center;
+ }
+
+ .app-container {
+ width: 100%;
+ max-width: 480px;
+ background-color: #ffffff;
+ min-height: 100vh;
+ display: flex;
+ flex-direction: column;
+ position: relative;
+ padding-bottom: 70px;
+ overflow: hidden;
+ box-shadow: 0 0 10px rgba(0,0,0,0.05);
+ }
+
+ .binance-refresh-overlay {
+ position: absolute;
+ top: 0;
+ left: 0;
+ width: 100%;
+ height: 100%;
+ background-color: #ffffff;
+ z-index: 999;
+ display: flex;
+ flex-direction: column;
+ justify-content: center;
+ align-items: center;
+ opacity: 0;
+ pointer-events: none;
+ transition: opacity 0.3s ease;
+ }
+ .binance-refresh-overlay.show-loader {
+ opacity: 1;
+ pointer-events: auto;
+ }
+ .binance-logo-svg {
+ width: 60px;
+ height: 60px;
+ fill: #f0b90b;
+ animation: pulseLogo 1.2s infinite ease-in-out;
+ }
+ .binance-loader-text {
+ margin-top: 15px;
+ font-size: 16px;
+ font-weight: 600;
+ color: #1e2329;
+ letter-spacing: 0.5px;
+ }
+ @keyframes pulseLogo {
+ 0% { transform: scale(0.9); opacity: 0.7; }
+ 50% { transform: scale(1.05); opacity: 1; }
+ 100% { transform: scale(0.9); opacity: 0.7; }
+ }
+
+ .top-header {
+ display: flex;
+ align-items: center;
+ padding: 15px 16px 10px 16px;
+ }
+
+ .back-btn {
+ font-size: 24px;
+ cursor: pointer;
+ color: #1e2329;
+ margin-right: 20px;
+ }
+
+ .nav-tabs {
+ display: flex;
+ gap: 20px;
+ font-size: 16px;
+ font-weight: 500;
+ color: #707a8a;
+ }
+
+ .nav-tabs span { cursor: pointer; }
+ .nav-tabs span.active { color: #1e2329; font-weight: 600; border-bottom: 2px solid #f0b90b; padding-bottom: 2px; }
+
+ .sub-header {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ padding: 10px 16px;
+ }
+
+ .toggle-container {
+ display: flex;
+ background-color: #eaecef;
+ padding: 3px;
+ border-radius: 20px;
+ }
+
+ .toggle-btn {
+ padding: 6px 20px;
+ border-radius: 20px;
+ font-size: 14px;
+ font-weight: 600;
+ border: none;
+ cursor: pointer;
+ background: none;
+ color: #707a8a;
+ }
+
+ .toggle-btn.active-buy { background-color: #ffffff; color: #1e2329; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+ .fiat-dropdown {
+ background: none;
+ border: none;
+ color: #1e2329;
+ font-size: 16px;
+ font-weight: 600;
+ cursor: pointer;
+ display: flex;
+ align-items: center;
+ gap: 4px;
+ }
+
+ .filter-bar {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ padding: 10px 16px;
+ border-bottom: 1px solid #eaecef;
+ }
+
+ .filter-left {
+ display: flex;
+ gap: 15px;
+ font-size: 14px;
+ color: #1e2329;
+ font-weight: 500;
+ }
+
+ .filter-item {
+ display: flex;
+ align-items: center;
+ gap: 4px;
+ cursor: pointer;
+ transition: color 0.2s ease;
+ }
+
+ .filter-active-blue { color: #c26a3c !important; }
+ .usdt-badge { color: #02c076; font-weight: bold; }
+ .icon-small { font-size: 16px; color: #707a8a; }
+ .filter-icon { color: #707a8a; font-size: 22px; cursor: pointer; transition: transform 0.3s ease; }
+
+ .merchant-list {
+ display: flex;
+ flex-direction: column;
+ overflow-y: auto;
+ max-height: calc(100vh - 180px);
+ padding-bottom: 20px;
+ }
+
+ .no-merchant-found { text-align: center; color: #707a8a; margin-top: 40px; font-size: 14px; }
+ .merchant-card { padding: 16px; border-bottom: 1px solid #f5f5f5; background-color: #ffffff; }
+ .merchant-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+ .avatar-circle { width: 22px; height: 22px; background-color: #f5f5f5; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 12px; font-weight: bold; color: #f0b90b; }
+ .merchant-name { font-size: 14px; font-weight: 600; color: #1e2329; }
+ .merchant-stats { font-size: 11px; color: #707a8a; margin-bottom: 8px; }
+ .price-row { display: flex; justify-content: space-between; align-items: flex-start; }
+ .price-left { display: flex; flex-direction: column; gap: 4px; }
+ .price-main { font-size: 14px; color: #707a8a; }
+ .card-fiat-symbol { font-size: 14px; color: #1e2329; margin-right: 2px; }
+ .price-amount { font-size: 22px; font-weight: 700; color: #1e2329; }
+ .price-unit { font-size: 12px; color: #707a8a; }
+ .limit-available { font-size: 12px; color: #707a8a; line-height: 1.6; }
+ .limit-available span { color: #1e2329; font-weight: 500; }
+ .price-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+ .payment-methods-container { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; margin-bottom: 6px; }
+ .payment-method-tag { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 3px; text-transform: capitalize; text-align: center; min-width: 55px; }
+ 
+.tag-bkash { background-color: rgba(226, 19, 110, 0.1); color: #f43f5e; }
+ .tag-nagad { background-color: rgba(247, 148, 29, 0.1); color: #f97316; }
+ .tag-generic { background-color: #f5f5f5; color: #707a8a; }
+
+ .time-text { display: flex; align-items: center; gap: 2px; font-size: 11px; color: #707a8a; margin-bottom: 4px; }
+ .buy-action-btn { background-color: #02c076; color: #ffffff; border: none; padding: 8px 28px; border-radius: 4px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+ .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background-color: #ffffff; border-top: 1px solid #eaecef; display: flex; justify-content: space-around; padding: 8px 0; z-index: 100; }
+ .nav-item { display: flex; flex-direction: column; align-items: center; color: #707a8a; font-size: 11px; cursor: pointer; }
+ .nav-item.active { color: #1e2329; }
+ .nav-icon { font-size: 22px; margin-bottom: 4px; }
+
+ .modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.4); z-index: 200; display: none; }
+ .bottom-sheet { position: absolute; bottom: -100%; left: 0; width: 100%; background-color: #ffffff; border-top-left-radius: 20px; border-top-right-radius: 20px; z-index: 201; display: flex; flex-direction: column; transition: bottom 0.3s cubic-bezier(0.25, 1, 0.5, 1); padding: 0px 16px 24px 16px; box-shadow: 0 -4px 10px rgba(0,0,0,0.05); }
+ .sheet-handle { width: 40px; height: 4px; background-color: #eaecef; border-radius: 2px; margin: 10px auto 20px auto; }
+ .sheet-title { font-size: 20px; font-weight: 700; color: #1e2329; margin-bottom: 16px; }
+
+ .search-container, .search-payment-box { display: flex; align-items: center; background-color: #f5f5f5; border-radius: 8px; padding: 8px 12px; gap: 8px; margin-bottom: 12px; }
+ .search-container input, .search-payment-box input { background: none; border: none; color: #1e2329; font-size: 14px; flex: 1; outline: none; }
+ .search-container input::placeholder, .search-payment-box input::placeholder { color: #707a8a; }
+ .cancel-btn { font-size: 14px; color: #f0b90b; cursor: pointer; font-weight: 500; }
+ .disclaimer-text { font-size: 11px; color: #707a8a; margin-bottom: 14px; }
+
+ .coin-list-wrapper, .fiat-list-wrapper { max-height: 320px; overflow-y: auto; padding-right: 4px; }
+ .coin-row, .fiat-row { padding: 12px 0; cursor: pointer; border-bottom: 1px solid #f5f5f5; }
+ .coin-left-section, .fiat-left-section { display: flex; align-items: center; gap: 10px; }
+ .coin-icon-frame, .fiat-icon-frame { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; }
+ .bg-usdt { background-color: #02c076; color: #ffffff; }
+ .bg-generic { background-color: #eaecef; color: #1e2329; }
+ .bg-fiat { background-color: #f0b90b; color: #ffffff; }
+ .coin-name-block h5, .fiat-name-block h5 { font-size: 14px; font-weight: 600; color: #1e2329; }
+ .apr-badge { font-size: 10px; background-color: rgba(2, 192, 118, 0.1); color: #02c076; padding: 1px 4px; border-radius: 4px; margin-left: 4px; }
+ .coin-full-name, .fiat-full-name { font-size: 11px; color: #707a8a; }
+
+ .input-box-wrapper { display: flex; align-items: center; background-color: #f5f5f5; border-radius: 8px; padding: 12px; margin-bottom: 16px; }
+ .input-box-wrapper input { background: none; border: none; font-size: 16px; color: #1e2329; flex: 1; outline: none; }
+ .fiat-label-right { color: #707a8a; font-weight: 500; }
+
+ .quick-tags-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 24px; }
+ .tag-btn { background-color: #f5f5f5; border: none; color: #1e2329; padding: 8px 0; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; }
+
+ .sheet-footer-actions { display: flex; gap: 12px; }
+ .action-btn-sheet { flex: 1; border: none; padding: 12px 0; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+ .btn-reset { background-color: #eaecef; color: #1e2329; }
+ .btn-confirm { background-color: #f0b90b; color: #ffffff; }
+
+ .payment-methods-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; max-height: 280px; overflow-y: auto; padding: 4px 2px; }
+ .pay-method-card { background-color: #f5f5f5; padding: 14px 10px; border-radius: 6px; font-size: 13px; cursor: pointer; color: #1e2329; text-align: center; font-weight: 500; border: 1px solid transparent; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+ .pay-method-card.active-selected { border: 1px solid #f0b90b; color: #f0b90b; background-color: rgba(240, 185, 11, 0.05); }
+
+ .payment-sheet-footer { display: flex; gap: 12px; margin-top: 10px; }
+ .payment-btn { flex: 1; border: none; padding: 14px 0; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+ .payment-btn.reset { background-color: #eaecef; color: #1e2329; }
+ .payment-btn.confirm { background-color: #f0b90b; color: #ffffff; }
+
+ .official-order-page {
+ position: absolute;
+ top: 0;
+ left: 100%;
+ width: 100%;
+ height: 100%;
+ background-color: #ffffff;
+ z-index: 500;
+ display: flex;
+ flex-direction: column;
+ transition: left 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+ }
+
+ .order-page-active { left: 0 !important; }
+ .order-header { display: flex; align-items: center; padding: 16px; border-bottom: 1px solid #eaecef; }
+ .order-header-title { font-size: 18px; font-weight: 600; margin-left: 15px; color: #1e2329; }
+ .order-content-scroll { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 16px; overflow-y: auto; padding-bottom: 120px; }
+ 
+.order-tabs-row { display: flex; gap: 16px; border-bottom: 1px solid #eaecef; padding-bottom: 8px; font-size: 14px; font-weight: 600; color: #707a8a; }
+ .order-tabs-row span.active { color: #f0b90b; border-bottom: 2px solid #f0b90b; padding-bottom: 6px; }
+ 
+.order-input-field-container { background-color: #f5f5f5; border-radius: 8px; padding: 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+ .order-input-field-container input { background: none; border: none; outline: none; color: #1e2329; font-size: 28px; font-weight: bold; width: 60%; }
+ .order-input-right-side { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 600; }
+ .order-input-max { color: #f0b90b; cursor: pointer; }
+ .order-limit-hint-text { font-size: 12px; color: #707a8a; }
+ 
+.order-calc-output-row { display: flex; justify-content: space-between; font-size: 14px; margin-top: 10px; color: #707a8a; }
+ .order-calc-output-row .output-val { color: #1e2329; font-weight: bold; }
+ 
+.order-method-box { background-color: #f5f5f5; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px; margin-top: 5px; }
+ .method-selector-headline { font-size: 12px; color: #707a8a; font-weight: 500; }
+ .payment-toggle-flex { display: flex; gap: 10px; flex-wrap: wrap; }
+ .pay-toggle-pill { padding: 8px 16px; border-radius: 6px; background-color: #ffffff; border: 1px solid #eaecef; font-size: 13px; color: #707a8a; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; flex: 1; min-width: 80px; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+ .pay-toggle-pill.active-pill-nagad { border-color: #f97316; color: #f97316; background-color: rgba(247, 148, 29, 0.05); }
+ .pay-toggle-pill.active-pill-bkash { border-color: #f43f5e; color: #f43f5e; background-color: rgba(226, 19, 110, 0.05); }
+ .pay-toggle-pill.active-pill-generic { border-color: #f0b90b; color: #f0b90b; background-color: rgba(240, 185, 11, 0.05); }
+ 
+.adv-info-section { margin-top: 15px; }
+ .adv-info-section h3 { font-size: 14px; color: #707a8a; margin-bottom: 10px; font-weight: 500; }
+ .adv-profile-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; padding-bottom: 12px; border-bottom: 1px solid #eaecef; }
+ 
+.official-terms-box { margin-top: 15px; display: flex; flex-direction: column; gap: 8px; }
+ .terms-headline { font-size: 13px; color: #f43f5e; font-weight: bold; display: flex; align-items: center; gap: 4px; line-height: 1.4; }
+ .terms-list-items { font-size: 13px; color: #707a8a; list-style: none; display: flex; flex-direction: column; gap: 8px; line-height: 1.5; }
+ .terms-list-items li strong { color: #1e2329; font-weight: 600; }
+
+ .fixed-order-footer { position: absolute; bottom: 0; left: 0; width: 100%; background-color: #ffffff; padding: 12px 16px 20px 16px; border-top: 1px solid #eaecef; }
+ .place-order-btn-official { width: 100%; background-color: #02c076; color: #ffffff; border: none; padding: 14px 0; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; }
+
+ .payment-dashboard-page {
+ position: absolute;
+ top: 0;
+ left: 100%;
+ width: 100%;
+ height: 100%;
+ background-color: #ffffff;
+ z-index: 600;
+ display: flex;
+ flex-direction: column;
+ transition: left 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+ }
+ .payment-page-active { left: 0 !important; }
+ .p-header { display: flex; justify-content: space-between; align-items: center; padding: 16px; }
+ .p-header-left { cursor: pointer; color: #1e2329; }
+ .cancel-order-txt { font-size: 13px; color: #707a8a; cursor: pointer; font-weight: 500; }
+ .p-content { padding: 16px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 100px; }
+ .p-headline { font-size: 24px; font-weight: 700; color: #1e2329; }
+ .p-timer-bar { font-size: 14px; color: #707a8a; display: flex; align-items: center; gap: 6px; }
+ .p-timer-val { color: #f43f5e; font-weight: 700; font-variant-numeric: tabular-nums; }
+ .p-shortcut-txt { font-size: 12px; color: #707a8a; display: flex; align-items: center; gap: 4px; margin-top: -8px;}
+ .p-merchant-bar { background-color: #f5f5f5; border-radius: 12px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+ .p-merch-left { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: #1e2329; }
+ .p-merch-avatar { width: 24px; height: 24px; background-color: #eaecef; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: #f0b90b; }
+ .p-chat-btn { background-color: #f0b90b; color: #ffffff; border: none; padding: 6px 16px; border-radius: 16px; font-size: 13px; font-weight: 700; cursor: pointer; position: relative; }
+ .p-chat-badge { position: absolute; top: -5px; right: 2px; background-color: #f43f5e; color: white; font-size: 9px; padding: 1px 5px; border-radius: 10px; }
+ 
+.step-container { display: flex; gap: 12px; margin-top: 5px; }
+ .step-number-icon { width: 20px; height: 20px; background-color: #eaecef; color: #707a8a; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; flex-shrink: 0; margin-top: 2px; }
+ .step-body { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+ .step-title-txt { font-size: 16px; font-weight: 600; color: #1e2329; }
+ 
+.p-data-box { display: flex; flex-direction: column; gap: 12px; background: #f5f5f5; padding: 12px; border-radius: 8px; }
+ .p-data-row { display: flex; justify-content: space-between; align-items: flex-start; }
+ .p-label { font-size: 13px; color: #707a8a; margin-bottom: 2px; }
+ .p-val { font-size: 15px; color: #1e2329; font-weight: 500; }
+ .p-copy-btn { color: #707a8a; cursor: pointer; font-size: 18px; padding-top: 4px; margin-left: 6px; }
+
+ .important-instruction-box { background-color: rgba(240, 185, 11, 0.05); border: 1px dashed rgba(240, 185, 11, 0.4); border-radius: 8px; padding: 14px; margin-top: 10px; }
+ .instruction-title { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #d4a307; margin-bottom: 8px; }
+ .instruction-list { font-size: 12px; color: #707a8a; padding-left: 16px; line-height: 1.6; }
+ .instruction-list li { margin-bottom: 4px; }
+
+ .fixed-payment-footer { position: absolute; bottom: 0; left: 0; width: 100%; background-color: #ffffff; padding: 12px 16px 20px 16px; border-top: 1px solid #eaecef; z-index: 610; }
+ .upload-proof-btn { width: 100%; background-color: #f0b90b; color: #ffffff; border: none; padding: 14px 0; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; }
+
+ .chat-window-overlay { position: absolute; top: 0; left: 100%; width: 100%; height: 100%; background-color: #ffffff; z-index: 700; display: flex; flex-direction: column; transition: left 0.3s ease; }
+ .chat-active { left: 0 !important; }
+ .chat-header { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-bottom: 1px solid #eaecef; background-color: #f5f5f5; }
+ .chat-header-left-zone { display: flex; align-items: center; gap: 12px; }
+ .chat-title-info h4 { font-size: 16px; font-weight: 600; color: #1e2329; }
+ .chat-title-info p { font-size: 12px; color: #02c076; font-weight: 500; }
+ .chat-header-right-timer { background-color: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.2); color: #ef4444; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px; }
+ .chat-body-msg { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; background-color: #fdfdfd; }
+ .msg-row { display: flex; width: 100%; flex-direction: column; }
+ .msg-row.received { align-items: flex-start; }
+ .msg-row.sent { align-items: flex-end; }
+ .msg-bubble { max-width: 75%; padding: 12px 14px; border-radius: 8px; font-size: 14px; line-height: 1.5; white-space: pre-line; word-break: break-word; }
+ .msg-row.received .msg-bubble { background-color: #f5f5f5; color: #1e2329; border-left: 3px solid #f0b90b; }
+ .msg-row.sent .msg-bubble { background-color: #f0b90b; color: #ffffff; font-weight: 500; }
+ .chat-screenshot-preview-box { max-width: 140px; max-height: 200px; border-radius: 8px; overflow: hidden; margin-top: 4px; border: 2px solid #f0b90b; }
+ .chat-screenshot-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+ .chat-input-footer { padding: 12px 16px; border-top: 1px solid #eaecef; display: flex; gap: 10px; align-items: center; background-color: #f5f5f5; }
+ .chat-input-footer input { flex: 1; background-color: #ffffff; border: 1px solid #eaecef; outline: none; padding: 10px 14px; border-radius: 20px; color: #1e2329; font-size: 14px; }
+ .chat-send-btn { background: none; border: none; color: #f0b90b; font-size: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+ .chat-file-btn { color: #707a8a; cursor: pointer; font-size: 24px; display: flex; align-items: center; transition: color 0.2s; }
+
+ .proof-modal-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.4); z-index: 800; display: none; }
+ .proof-bottom-sheet { position: absolute; bottom: -100%; left: 0; width: 100%; background-color: #ffffff; border-top-left-radius: 24px; border-top-right-radius: 24px; z-index: 850; padding: 0 20px 24px 20px; display: flex; flex-direction: column; transition: bottom 0.3s cubic-bezier(0.25, 1, 0.5, 1); box-shadow: 0 -4px 10px rgba(0,0,0,0.05); }
+ .proof-sheet-active { bottom: 0 !important; }
+ .proof-title { font-size: 18px; font-weight: 700; color: #1e2329; margin: 16px 0 20px 0; }
+ .proof-subtitle { font-size: 14px; font-weight: 600; color: #1e2329; margin-bottom: 4px; }
+ .proof-desc { font-size: 12px; color: #707a8a; line-height: 1.4; margin-bottom: 16px; }
+ .upload-row-box { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
+ .upload-trigger-card { width: 76px; height: 76px; border: 1px dashed #707a8a; background-color: #f5f5f5; border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; }
+ .upload-trigger-card span { font-size: 24px; color: #707a8a; font-weight: 300; }
+ .upload-counter-txt { font-size: 11px; color: #707a8a; margin-top: 2px; }
+ .preview-container-scroll { display: flex; gap: 10px; overflow-x: auto; flex: 1; }
+ .img-preview-frame { width: 76px; height: 76px; border-radius: 8px; overflow: hidden; position: relative; border: 1px solid #eaecef; flex-shrink: 0; }
+ .img-preview-frame img { width: 100%; height: 100%; object-fit: cover; }
+ .remove-img-badge { position: absolute; top: 0; right: 0; background-color: rgba(0,0,0,0.6); color: #fff; width: 18px; height: 18px; display: flex; justify-content: center; align-items: center; font-size: 12px; cursor: pointer; border-bottom-left-radius: 4px; }
+ .proof-warning-txt { font-size: 12px; color: #707a8a; line-height: 1.5; margin-bottom: 24px; }
+ .checkbox-container-strip { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; margin-bottom: 24px; user-select: none; }
+ .checkbox-container-strip input { width: 16px; height: 16px; accent-color: #f0b90b; background-color: #ffffff; border: 1px solid #707a8a; border-radius: 4px; margin-top: 2px; flex-shrink: 0; }
+ .checkbox-label-txt { font-size: 12px; color: #707a8a; line-height: 1.4; }
+ .checkbox-label-txt strong { color: #1e2329; font-weight: 600; }
+ .transferred-notify-btn { width: 100%; background-color: #eaecef; color: #707a8a; border: none; padding: 14px 0; border-radius: 12px; font-size: 14px; font-weight: 500; cursor: not-allowed; text-align: center; transition: all 0.2s ease; }
+ .btn-active-yellow { background-color: #f0b90b !important; color: #ffffff !important; font-weight: 700 !important; cursor: pointer !important; }
+ 
+.bottom-sheet-fiat { position: absolute; bottom: -100%; left: 0; width: 100%; background-color: #ffffff; border-top-left-radius: 20px; border-top-right-radius: 20px; z-index: 201; display: flex; flex-direction: column; transition: bottom 0.3s cubic-bezier(0.25, 1, 0.5, 1); padding: 0px 16px 24px 16px; display: none; box-shadow: 0 -4px 10px rgba(0,0,0,0.05); }
+ </style>
+</head>
+<body>
+
+<div class="app-container">
+
+ <div class="binance-refresh-overlay" id="binanceLoader">
+ <svg class="binance-logo-svg" viewBox="0 0 24 24">
+ <path d="M12 0L4.724 4.207l2.25 1.302L12 2.612l5.022 2.897 2.253-1.302L12 0zM2.475 5.51L0 6.942l7.276 4.214 2.25-1.302L3.102 6.13l1.624-.937L2.475 5.51zm19.05 0l-2.25.127 1.624.945-6.425 3.716 2.25 1.302 7.276-4.214-2.475-1.432zM12 7.828L7.273 10.56l2.25 1.301L12 10.435l2.474 1.428 2.25-1.301L12 7.828zm-4.727 4.04l-4.8 2.766 4.8 2.767 2.25-1.302L7.273 14.4l-2.547-1.472 2.547-1.47 2.25 1.31zm9.454 0l2.25-1.31 2.25 1.302-2.546 1.47 2.546 1.473-2.25 1.302-4.8-2.767 4.8-2.766zM12 15.71l-5.025 2.898-2.25-1.302L12 21.52l7.273-4.214-2.253 1.302L12 15.71z"/>
+ </svg>
+ <div class="binance-loader-text">BINANCE P2P</div>
+ </div>
+
+ <div class="top-header">
+ <span class="material-symbols-outlined back-btn">arrow_back</span>
+ <div class="nav-tabs">
+ <span>Express</span>
+ <span class="active">P2P</span>
+ <span>Lifestyle</span>
+ </div>
+ </div>
+
+ <div class="sub-header">
+ <div class="toggle-container">
+ <button class="toggle-btn active-buy">Buy</button>
+ <button class="toggle-btn">Sell</button>
+ </div>
+ <button class="fiat-dropdown" id="currencySelectorTrigger">
+ <span id="currentFiatLabel">BDT</span> 
+<span class="material-symbols-outlined icon-small">arrow_drop_down</span>
+ </button>
+ </div>
+
+ <div class="filter-bar">
+ <div class="filter-left">
+ <div class="filter-item" id="coinSelectorTrigger">
+ <span class="usdt-badge" id="selectedCoinLabel">USDT</span>
+ <span class="material-symbols-outlined icon-small">arrow_drop_down</span>
+ </div>
+ <div class="filter-item" id="amountSelectorTrigger">
+ <span id="selectedAmountLabel">Amount</span>
+ <span class="material-symbols-outlined icon-small">arrow_drop_down</span>
+ </div>
+ <div class="filter-item" id="paymentSelectorTrigger">
+ <span id="selectedPaymentLabel">Payment</span>
+ <span class="material-symbols-outlined icon-small">arrow_drop_down</span>
+ </div>
+ </div>
+ <span class="material-symbols-outlined filter-icon" onclick="triggerRandomMerchantRefresh()">refresh</span>
+ </div>
+
+ <div class="merchant-list" id="merchantListContainer"></div>
+
+ <div class="bottom-nav">
+ <div class="nav-item active"><span class="material-symbols-outlined nav-icon">group</span><span>P2P</span></div>
+ <div class="nav-item"><span class="material-symbols-outlined nav-icon">description</span><span>Orders</span></div>
+ <div class="nav-item"><span class="material-symbols-outlined nav-icon">campaign</span><span>Ads</span></div>
+ <div class="nav-item"><span class="material-symbols-outlined nav-icon">chat</span><span>Chat</span></div>
+ <div class="nav-item"><span class="material-symbols-outlined nav-icon">person</span><span>Profile</span></div>
+ </div>
+
+ <div class="modal-overlay" id="modalOverlay" onclick="closeAllSheets()"></div>
+
+ <div class="bottom-sheet" id="coinBottomSheet">
+ <div class="sheet-handle"></div>
+ <div class="sheet-title">Select Coin</div>
+ <div class="search-container">
+ <div style="display:flex; align-items:center; gap:4px; flex:1;">
+ <span class="material-symbols-outlined" style="font-size: 18px; color: #707a8a;">search</span>
+ <input type="text" placeholder="Search Coin">
+ </div>
+ <span class="cancel-btn" onclick="closeAllSheets()">Cancel</span>
+ </div>
+ <p class="disclaimer-text">* The price and the ratio are for reference only. The actual price is determined at the time of order placement.</p>
+ <div class="coin-list-wrapper" id="coinListContainer"></div>
+ </div>
+
+ <div class="bottom-sheet-fiat" id="fiatBottomSheet">
+ <div class="sheet-handle"></div>
+ <div class="sheet-title">Select Currency</div>
+ <div class="search-container">
+ <div style="display:flex; align-items:center; gap:4px; flex:1;">
+ <span class="material-symbols-outlined" style="font-size: 18px; color: #707a8a;">search</span>
+ <input type="text" placeholder="Search Currency">
+ </div>
+ <span class="cancel-btn" onclick="closeAllSheets()">Cancel</span>
+ </div>
+ <div class="fiat-list-wrapper" id="fiatListContainer"></div>
+ </div>
+
+ <div class="bottom-sheet" id="amountBottomSheet">
+ <div class="sheet-handle"></div>
+ <div class="sheet-title">I Want to Buy</div>
+ <div class="input-box-wrapper">
+ <input type="number" id="amountInputField" placeholder="Enter total amount" max="50000">
+ <span class="fiat-label-right" id="amountSheetFiatLabel">BDT</span>
+ </div>
+ <div class="quick-tags-grid">
+ <button class="tag-btn" onclick="setQuickAmount('900')">900</button>
+ <button class="tag-btn" onclick="setQuickAmount('2500')">2500</button>
+ <button class="tag-btn" onclick="setQuickAmount('5000')">5000</button>
+ <button class="tag-btn" onclick="setQuickAmount('50000')">50K</button>
+ </div>
+ <div class="sheet-footer-actions">
+ <button class="action-btn-sheet btn-reset" onclick="resetAmountFilter()">Reset</button>
+ <button class="action-btn-sheet btn-confirm" onclick="confirmAmountFilter()">Confirm</button>
+ </div>
+ </div>
+
+ <div class="bottom-sheet" id="paymentBottomSheet">
+ <div class="sheet-handle"></div>
+ <div class="sheet-title" style="display: flex; align-items: center; gap: 6px; color: #1e2329;">
+ Pay With <span class="material-symbols-outlined" style="font-size: 18px; color: #707a8a;">info</span>
+ </div>
+ <div class="search-payment-box">
+ <span class="material-symbols-outlined" style="font-size: 18px; color: #707a8a;">search</span>
+ <input type="text" placeholder="Search payment method">
+ </div>
+ 
+<div class="payment-methods-grid" id="paymentMethodsGridContainer"></div>
+
+ <div class="payment-sheet-footer">
+ <button class="payment-btn reset" onclick="resetPaymentFilter()">Reset</button>
+ <button class="payment-btn confirm" onclick="confirmPaymentFilter()">Confirm</button>
+ </div>
+ </div>
+
+ <div class="official-order-page" id="officialOrderPage">
+ <div class="order-header">
+ <span class="material-symbols-outlined back-btn" onclick="closeOrderPage()">arrow_back</span>
+ <div class="order-header-title">Buy <span class="order-coin-name">USDT</span></div>
+ </div>
+ <div class="order-content-scroll">
+ <div class="order-tabs-row">
+ <span class="active" id="orderTabFiatLabel">By BDT</span>
+ <span>By Crypto</span>
+ </div>
+ <div>
+ <div class="order-input-field-container">
+ <input type="number" id="orderFiatInput" placeholder="0" oninput="calculateCryptoAmount()">
+ <div class="order-input-right-side">
+ <span style="color:#707a8a; font-size:15px;" id="orderInputFieldFiatLabel">BDT</span>
+ <span class="order-input-max" onclick="fillMaxLimit()">Max</span>
+ </div>
+ </div>
+ <div class="order-limit-hint-text" id="orderLimitHintText">Limit 2150 - 45000 BDT</div>
+ </div>
+
+ <div class="order-calc-output-row">
+ <span>You Receive</span>
+ <span class="output-val" id="cryptoOutputValue">0.00 USDT</span>
+ </div>
+
+ <div class="order-method-box">
+ <div class="method-selector-headline">Select Payment Method:</div>
+ <div class="payment-toggle-flex" id="orderPagePaymentToggleContainer"></div>
+ </div>
+
+ <div class="adv-info-section">
+ <h3>Advertiser's Info</h3>
+ <div class="adv-profile-row">
+ <span id="orderMerchantName" style="color:#1e2329;">Trusted P2P Marchnt</span>
+ <span style="color:#02c076; font-size: 13px; font-weight: normal; display: flex; align-items: center; gap: 4px;">
+ <span style="width: 8px; height: 8px; background-color: #02c076; border-radius: 50%;"></span> Online
+ </span>
+ </div>
+ </div>
+
+ <div class="official-terms-box">
+ <div class="terms-headline">📢 অর্ডার করার পূর্বে ভালো করে Terms and Condition পড়ে তারপর অর্ডার করেন 📢</div>
+ <ul class="terms-list-items">
+ <li>১. শুধুমাত্র পার্সোনাল নাম্বারে সেন্ড মানি (Send Money) করতে হবে। কোনো ক্যাশআউট করবেন না।</li>
+ <li>২. Third Party not allowed ❌ সচল নাম্বার থেকে টাকা পাঠাবেন।</li>
+ <li>৩. পুরো নাম্বার ও স্ক্রিনশট দিতে হবে না হলে রিলিজ পাবেন না।</li>
+ </ul>
+ </div>
+ </div>
+ 
+<div class="fixed-order-footer">
+ <button class="place-order-btn-official" onclick="openPaymentDashboard()">Place Order</button>
+ </div>
+ </div>
+
+ <div class="payment-dashboard-page" id="paymentDashboardPage">
+ <div class="p-header">
+ <span class="material-symbols-outlined p-header-left" onclick="closePaymentDashboard()">arrow_back</span>
+ <span class="cancel-order-txt" onclick="resetAllAndRefresh()">Cancel Order</span>
+ </div>
+ <div class="p-content">
+ <div class="p-headline">Pay Merchant</div>
+ <div class="p-timer-bar">
+ <span>Please complete payment within</span>
+ <span class="p-timer-val" id="dashboardTimer">15:00</span>
+ </div>
+ <div class="p-shortcut-txt">
+ <span class="material-symbols-outlined" style="font-size:14px;color:#02c076;">verified_user</span>
+ Binance Escrow protects this trade.
+ </div>
+
+ <div class="p-merchant-bar">
+ <div class="p-merch-left">
+ <div class="p-merch-avatar" id="dashAvatar">T</div>
+ <span id="dashMerchantName">Trusted P2P Marchnt</span>
+ </div>
+ <button class="p-chat-btn" onclick="openChatWindow()">
+ Chat
+ <span class="p-chat-badge" id="chatBadgeCount" style="display:none;">1</span>
+ </button>
+ </div>
+
+ <div class="step-container">
+ <div class="step-number-icon">1</div>
+ <div class="step-body">
+ <div class="step-title-txt">Payment Details</div>
+ <div class="p-data-box">
+ <div class="p-data-row">
+ <div>
+ <div class="p-label">Total Amount</div>
+ <div class="p-val" id="dashTotalAmount" style="font-size:20px; font-weight:700; color:#d4a307;">0.00 BDT</div>
+ </div>
+ <span class="material-symbols-outlined p-copy-btn" onclick="copyText('dashTotalAmount', true)">content_copy</span>
+ </div>
+ <div class="p-data-row">
+ <div>
+ <div class="p-label">Payment Method</div>
+ <div class="p-val" id="dashMethodType" style="color:#1e2329; font-weight:bold;">Nagad</div>
+ </div>
+ </div>
+ <div class="p-data-row">
+ <div>
+ <div class="p-label">Account Number (Personal)</div>
+ <div class="p-val" id="dashAccountNumber" style="font-size:17px; font-weight:bold; color:#1e2329; letter-spacing:0.5px;">01750067214</div>
+ </div>
+ <span class="material-symbols-outlined p-copy-btn" onclick="copyText('dashAccountNumber', true)">content_copy</span>
+ </div>
+ </div>
+
+ <div class="important-instruction-box">
+ <div class="instruction-title">
+ <span class="material-symbols-outlined" style="font-size:16px;">info</span>
+ জরুরী নির্দেশনাাবলী:
+ </div>
+ <ul class="instruction-list" id="dynamicInstructionListBox"></ul>
+ </div>
+
+ </div>
+ </div>
+ </div>
+ <div class="fixed-payment-footer">
+ <button class="upload-proof-btn" onclick="openProofSheet()">Transferred, Notify Seller</button>
+ </div>
+ </div>
+
+ <div class="chat-window-overlay" id="chatWindowOverlay">
+ <div class="chat-header">
+ <div class="chat-header-left-zone">
+ <span class="material-symbols-outlined" style="cursor:pointer; color: #1e2329;" onclick="closeChatWindow()">arrow_back</span>
+ <div class="chat-title-info">
+ <h4 id="chatPartnerName">Trusted P2P Marchnt</h4>
+ <p>Online</p>
+ </div>
+ </div>
+ <div class="chat-header-right-timer">
+ <span class="material-symbols-outlined" style="font-size:14px;">alarm</span>
+ <span id="chatHeaderTimer">15:00</span>
+ </div>
+ </div>
+ <div class="chat-body-msg" id="chatMsgBodyBox"></div>
+ <div class="chat-input-footer">
+ <span class="material-symbols-outlined chat-file-btn" onclick="triggerChatScreenshotUpload()">add_circle</span>
+ <input type="file" id="chatHiddenFileInput" accept="image/*" style="display:none;" onchange="handleChatScreenshotUpload(event)">
+ <input type="text" id="chatInputFieldData" placeholder="Type a message..." onkeydown="if(event.key === 'Enter') sendLiveChatMessage()">
+ <button class="chat-send-btn" onclick="sendLiveChatMessage()"><span class="material-symbols-outlined">send</span></button>
+ </div>
+ </div>
+
+ <div class="proof-modal-overlay" id="proofModalOverlay" onclick="closeProofSheet()"></div>
+ <div class="proof-bottom-sheet" id="proofBottomSheet">
+ <div class="sheet-handle"></div>
+ <div class="proof-title">Payment Confirmation</div>
+ <div class="proof-subtitle">Upload Payment Proof</div>
+ <div class="proof-desc">Please upload a receipt screenshot of your transaction as requested by the merchant.</div>
+ <div class="upload-row-box">
+ <div class="upload-trigger-card" onclick="triggerHiddenImageInput()">
+ <span class="material-symbols-outlined">add_a_photo</span>
+ <div class="upload-counter-txt"><span id="proofUploadedCount">0</span>/1</div>
+ </div>
+ <input type="file" id="hiddenFileInputField" accept="image/*" style="display:none;" onchange="handleFileImageUpload(event)">
+ <div class="preview-container-scroll" id="previewImageWrapperFrame"></div>
+ </div>
+ <div class="proof-warning-txt">
+ <strong>Warning:</strong> Making a false confirmation declaration without transferring real money will result in strict account termination by security service grid rules.
+ </div>
+ <div class="checkbox-container-strip" onclick="toggleProofCheckboxState()">
+ <input type="checkbox" id="proofDeclarationCheckbox" onclick="event.stopPropagation(); updateNotifyBtnStatus();">
+ <div class="checkbox-label-txt">I have verified that payment was successfully sent from my own account with the correct layout guidelines.</div>
+ </div>
+ <button class="transferred-notify-btn" id="finalTransferSubmitBtn" disabled onclick="executeFinalOrderReleaseAlert()">I Have Transferred</button>
+ </div>
+
+</div>
+
+<script>
+ const COINS_20_POOL = [
+ { symbol: "USDT", name: "Tether", icon: "₮", apr: "4.51%" },
+ { symbol: "BTC", name: "Bitcoin", icon: "₿", apr: "0.27%" },
+ { symbol: "USDC", name: "USD Coin", icon: "$", apr: "7.19%" },
+ { symbol: "FDUSD", name: "First Digital USD", icon: "F", apr: "0.78%" },
+ { symbol: "BNB", name: "Binance Coin", icon: "🔶", apr: "0.16%" },
+ { symbol: "ETH", name: "Ethereum", icon: "Ξ", apr: "1.3%" },
+ { symbol: "ADA", name: "Cardano", icon: "A", apr: "0.13%" },
+ { symbol: "SHIB", name: "Shiba Inu", icon: "S", apr: "0.07%" },
+ { symbol: "DOT", name: "Polkadot", icon: "●", apr: "3.15%" },
+ { symbol: "SOL", name: "Solana", icon: "S", apr: "1.85%" },
+ { symbol: "MATIC", name: "Polygon", icon: "M", apr: "4.20%" },
+ { symbol: "XRP", name: "Ripple", icon: "X", apr: "0.05%" },
+ { symbol: "LTC", name: "Litecoin", icon: "Ł", apr: "1.10%" },
+ { symbol: "DOGE", name: "Dogecoin", icon: "Ð", apr: "0.12%" },
+ { symbol: "TRX", name: "TRON", icon: "T", apr: "0.85%" },
+ { symbol: "AVAX", name: "Avalanche", icon: "A", apr: "2.40%" },
+ { symbol: "LINK", name: "Chainlink", icon: "L", apr: "1.95%" },
+ { symbol: "ATOM", name: "Cosmos", icon: "A", apr: "5.10%" },
+ { symbol: "XLM", name: "Stellar", icon: "*", apr: "0.35%" },
+ { symbol: "UNI", name: "Uniswap", icon: "U", apr: "2.15%" }
+ ];
+
+ const FIATS_20_POOL = [
+ { symbol: "BDT", name: "Bangladeshi Taka" },
+ { symbol: "USD", name: "US Dollar" }
+ ];
+
+ const SCREENSHOT_PAYMENTS = [
+ "All", "Bank Transfer", "Nagad", "Rocket", "bKash", "bKash Auto Payout", 
+"upay", "Airtime Mobile Top-Up", "Alipay", "Google Pay (GPay)", 
+"Lightning bKash", "Perfect Money", "Pyypl", "Standard Chartered Bank", 
+"Transfers with specific bank", "UPI"
+ ];
+
+ const BDT_MERCHANTS_POOL = [
+ "Trusted P2P Marchnt", "Deshi Wallet Pro", "Siam Crypto BD", "Dhaka Traders Ltd", "Bangla E-Mart",
+ "Smart Cash Out", "Taka Exchange Hub", "Fast Release BD", "Padma Digital Trade", "Bengal Token Corp",
+ "Chittagong Apex Crypto", "Sonar Bangla P2P", "RK Venture Bangladesh", "BD Crypto Brothers", "Metro Cash Express",
+ "Aladin Crypto", "BD Elite Swap", "Karnafuli Finance", "Safe Guard P2P", "Direct Crypto BD",
+ "Digital Taka Zone", "Lalon Trade Line", "Jamuna Token Corp", "Sylhet Crypto Mart", "Barendra Exchange",
+ "Cox Cash Desk", "Platform BD Pro", "Next Gen P2P", "Alpha Taka Desk", "Surma Crypto Hub",
+ "Teesta Fluid Trade", "Prime Asset BD", "True Line Binance", "BD Whale Crypto", "Tista Money Line",
+ "Shonar Taka Pro", "Rapid Crypto Express", "Megacity P2P", "Delta Merchant BD", "Crown Crypto Trade",
+ "Buriganga Token Desk", "Rupsha Finance Pro", "Ultimate Cash BD", "Royal Token Swap", "Trust Line Crypto",
+ "Apex BD Liquidity", "Crypto Hawk BD", "Desh Token Express", "Optimum Taka Hub", "Zeta Crypto Bangla"
+ ];
+
+ const USDT_MERCHANTS_POOL = [
+ "CryptoBrothers Official", "CoinNexus Prime", "Global Token Elite", "Alpha Forex Chain", "Satoshi Circle Global",
+ "Velocity Liquid Ventures", "Titanium Trade Desk", "Apex Digital Asset", "Quantum Whale Merch", "Matrix Crypto Promos",
+ "Omni Blockchain Shop", "Vortex Cyber Market", "Nova Tech Premium", "Infinity Trade System", "Zeta Stream Worldwide"
+ ];
+
+ let currentSelectedCoin = "USDT";
+ let currentSelectedFiat = "BDT";
+ let currentFilteredAmount = null;
+ let temporarySelectedPayment = "All"; 
+let currentFilteredPayment = "All";
+ 
+let activeSelectedMerchant = null;
+ let activeSelectedMethodForOrder = ""; 
+
+let globalTimerInterval = null;
+ let totalCountdownSeconds = 900; 
+
+document.addEventListener("DOMContentLoaded", () => {
+ showBinanceOfficialLoader();
+ generateScreenshotGridItems();
+ generateMerchantsDatabasePipeline();
+ setupUIEventListeners();
+ populate20CoinsList();
+ populate20FiatsList();
+ });
+
+ function showBinanceOfficialLoader() {
+ const loader = document.getElementById("binanceLoader");
+ loader.classList.add("show-loader");
+ setTimeout(() => { loader.classList.remove("show-loader"); }, 1200);
+ }
+
+ function generateScreenshotGridItems() {
+ const gridContainer = document.getElementById("paymentMethodsGridContainer");
+ gridContainer.innerHTML = "";
+ 
+SCREENSHOT_PAYMENTS.forEach(methodName => {
+ const idSafeName = methodName.replace(/[^a-zA-Z0-9]/g, "");
+ const card = document.createElement("div");
+ card.className = `pay-method-card selection-item ${methodName === 'All' ? 'active-selected' : ''}`;
+ card.id = `pay-${idSafeName}`;
+ card.innerText = methodName;
+ card.title = methodName;
+ card.onclick = () => selectTemporaryPaymentInSheet(methodName, idSafeName);
+ gridContainer.appendChild(card);
+ });
+ }
+
+ function selectTemporaryPaymentInSheet(methodName, idSafeName) {
+ temporarySelectedPayment = methodName;
+ document.querySelectorAll(".pay-method-card.selection-item").forEach(el => {
+ el.classList.remove("active-selected");
+ });
+ document.getElementById(`pay-${idSafeName}`).classList.add("active-selected");
+ }
+
+ function resetPaymentFilter() {
+ selectTemporaryPaymentInSheet("All", "All");
+ currentFilteredPayment = "All";
+ const label = document.getElementById("selectedPaymentLabel");
+ label.innerText = "Payment";
+ document.getElementById("paymentSelectorTrigger").classList.remove("filter-active-blue");
+ closeAllSheets();
+ generateMerchantsDatabasePipeline();
+ }
+
+ function confirmPaymentFilter() {
+ currentFilteredPayment = temporarySelectedPayment;
+ const label = document.getElementById("selectedPaymentLabel");
+ if(currentFilteredPayment === "All") {
+ label.innerText = "Payment";
+ document.getElementById("paymentSelectorTrigger").classList.remove("filter-active-blue");
+ } else {
+ label.innerText = currentFilteredPayment;
+ document.getElementById("paymentSelectorTrigger").classList.add("filter-active-blue");
+ }
+ closeAllSheets();
+ generateMerchantsDatabasePipeline();
+ }
+
+ function populate20CoinsList() {
+ const container = document.getElementById("coinListContainer");
+ container.innerHTML = "";
+ COINS_20_POOL.forEach(coin => {
+ const row = document.createElement("div");
+ row.className = "coin-row";
+ row.onclick = () => selectCoin(coin.symbol);
+ row.innerHTML = `
+ <div class="coin-left-section">
+ <div class="coin-icon-frame ${coin.symbol === 'USDT' ? 'bg-usdt' : 'bg-generic'}">${coin.icon}</div>
+ <div class="coin-name-block">
+ <h5>${coin.symbol} <span class="apr-badge">${coin.apr} APR</span></h5>
+ <p class="coin-full-name">${coin.name}</p>
+ </div>
+ </div>
+ `;
+ container.appendChild(row);
+ });
+ }
+
+ function populate20FiatsList() {
+ const container = document.getElementById("fiatListContainer");
+ container.innerHTML = "";
+ FIATS_20_POOL.forEach(fiat => {
+ const row = document.createElement("div");
+ row.className = "fiat-row";
+ row.onclick = () => selectFiat(fiat.symbol);
+ row.innerHTML = `
+ <div class="fiat-left-section">
+ <div class="fiat-icon-frame bg-fiat">$</div>
+ <div class="fiat-name-block">
+ <h5>${fiat.symbol}</h5>
+ <p class="fiat-full-name">${fiat.name}</p>
+ </div>
+ </div>
+ `;
+ container.appendChild(row);
+ });
+ }
+
+ function getRandomLimit(minVal, maxVal) {
+ return Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+ }
+
+ function generateMerchantsDatabasePipeline() {
+ let basePool = [];
+ 
+if (currentSelectedFiat === "BDT" && currentSelectedCoin === "USDT") {
+ basePool = BDT_MERCHANTS_POOL;
+ } else {
+ basePool = USDT_MERCHANTS_POOL;
+ }
+
+ let generatedList = [];
+ const randomTimers = [25, 35, 60];
+
+ basePool.forEach((merchantName, index) => {
+ let ordersCount = 540 + (index * 115);
+ let rating = (97.2 + (index % 4) * 0.7).toFixed(1);
+ 
+let finalPrice = 0;
+ if (currentSelectedFiat === "BDT" && currentSelectedCoin === "USDT") {
+ if (index === 0) {
+ finalPrice = 119.00; 
+} else {
+ finalPrice = Math.floor(Math.random() * (126 - 123 + 1)) + 123 + (Math.random() * 0.99); 
+}
+ } else {
+ let priceModifier = currentSelectedFiat === "BDT" ? 132.60 : 1.02;
+ finalPrice = priceModifier + (index * 0.05);
+ }
+
+ let availableAmount = 2750 - (index * 45);
+ 
+let minLimit = index === 0 ? 2150 : getRandomLimit(900, 2000);
+ let maxLimit = index === 0 ? 45000 : getRandomLimit(15000, 45000);
+
+ let targetMethods = [];
+ if (index % 3 === 0) {
+ targetMethods = ["bKash", "Nagad"];
+ } else if (index % 3 === 1) {
+ targetMethods = ["Nagad", "Rocket"];
+ } else {
+ targetMethods = ["bKash", "Bank Transfer"];
+ }
+
+ // প্রথম মার্চেন্টের টাইমার ১৫ মিনিট এবং বাকি সবার জন্য ২৫, ৩৫ অথবা ৬০ মিনিট র‍্যান্ডমলি সেট হবে
+ let merchantTimer = index === 0 ? 15 : randomTimers[Math.floor(Math.random() * randomTimers.length)];
+
+ generatedList.push({
+ id: index + 1,
+ name: merchantName,
+ orders: ordersCount,
+ rate: rating,
+ price: finalPrice,
+ available: availableAmount > 100 ? availableAmount : 340.50,
+ limitMin: minLimit,
+ limitMax: maxLimit,
+ payments: targetMethods,
+ timer: merchantTimer,
+ numbersMap: {
+ "bKash": "01750067214", 
+"Nagad": "01813519805",
+ "Rocket": "019123456781",
+ "Bank Transfer": "Ac: 102234958102"
+ }
+ });
+ });
+
+ if(currentFilteredPayment !== "All") {
+ generatedList = generatedList.filter(m => m.payments.includes(currentFilteredPayment));
+ }
+ if(currentFilteredAmount !== null) {
+ generatedList = generatedList.filter(m => currentFilteredAmount >= m.limitMin && currentFilteredAmount <= m.limitMax);
+ }
+
+ renderMerchantCards(generatedList);
+ }
+
+ function triggerRandomMerchantRefresh() {
+ showBinanceOfficialLoader();
+ setTimeout(() => {
+ generateMerchantsDatabasePipeline();
+ }, 400);
+ }
+
+ function setupUIEventListeners() {
+ document.getElementById("coinSelectorTrigger").addEventListener("click", () => openBottomSheet("coinBottomSheet"));
+ document.getElementById("amountSelectorTrigger").addEventListener("click", () => openBottomSheet("amountBottomSheet"));
+ document.getElementById("paymentSelectorTrigger").addEventListener("click", () => openBottomSheet("paymentBottomSheet"));
+ document.getElementById("currencySelectorTrigger").addEventListener("click", () => openBottomSheetFiat("fiatBottomSheet"));
+ }
+
+ function renderMerchantCards(dataset) {
+ const container = document.getElementById("merchantListContainer");
+ container.innerHTML = "";
+
+ if(dataset.length === 0) {
+ container.innerHTML = `<div class="no-merchant-found">No merchants found matching current filters.</div>`;
+ return;
+ }
+
+ dataset.forEach(merchant => {
+ const card = document.createElement("div");
+ card.className = "merchant-card";
+ 
+let paymentBadges = "";
+ merchant.payments.forEach(method => {
+ let styleClass = "tag-generic";
+ if (method === "bKash") styleClass = "tag-bkash";
+ if (method === "Nagad") styleClass = "tag-nagad";
+ paymentBadges += `<span class="payment-method-tag ${styleClass}">${method}</span>`;
+ });
+
+ card.innerHTML = `
+ <div class="merchant-top">
+ <div class="avatar-circle">${merchant.name.charAt(0)}</div>
+ <span class="merchant-name">${merchant.name}</span>
+ </div>
+ <div class="merchant-stats">
+ ${merchant.orders} Orders &nbsp;|&nbsp; ${merchant.rate}% Completion
+ </div>
+ <div class="price-row">
+ <div class="price-left">
+ <div class="price-main">
+ <span class="card-fiat-symbol">Tk. </span><span class="price-amount">${merchant.price.toFixed(2)}</span>
+ <span class="price-unit"> /${currentSelectedCoin}</span>
+ </div>
+ <div class="limit-available">
+ Available: <span>${merchant.available.toFixed(2)} ${currentSelectedCoin}</span><br>
+ Limit: <span>${merchant.limitMin} - ${merchant.limitMax} ${currentSelectedFiat}</span>
+ </div>
+ </div>
+ <div class="price-right">
+ <div class="payment-methods-container">${paymentBadges}</div>
+ <div class="time-text">
+ <span class="material-symbols-outlined" style="font-size:12px; font-weight:bold; color:#707a8a;">alarm</span>
+ <span style="font-size:11px; font-weight:500; color:#707a8a;">${merchant.timer} min</span>
+ </div>
+ <button class="buy-action-btn" onclick="initiateOrderProcess(${merchant.id}, ${JSON.stringify(dataset).replace(/"/g, '&quot;')})">Buy</button>
+ </div>
+ </div>
+ `;
+ container.appendChild(card);
+ });
+ }
+
+ function openBottomSheet(id) {
+ document.getElementById("modalOverlay").style.display = "block";
+ const sheet = document.getElementById(id);
+ sheet.style.display = "flex";
+ setTimeout(() => { sheet.style.bottom = "0"; }, 10);
+ }
+
+ function openBottomSheetFiat(id) {
+ document.getElementById("modalOverlay").style.display = "block";
+ const sheet = document.getElementById(id);
+ sheet.style.display = "flex";
+ setTimeout(() => { sheet.style.bottom = "0"; }, 10);
+ }
+
+ function closeAllSheets() {
+ document.getElementById("modalOverlay").style.display = "none";
+ const sheets = document.querySelectorAll(".bottom-sheet, .bottom-sheet-fiat");
+ sheets.forEach(sheet => {
+ sheet.style.bottom = "-100%";
+ setTimeout(() => { sheet.style.display = "none"; }, 300);
+ });
+ }
+
+ function selectCoin(coin) {
+ currentSelectedCoin = coin;
+ document.getElementById("selectedCoinLabel").innerText = coin;
+ document.querySelectorAll(".order-coin-name").forEach(el => el.innerText = coin);
+ closeAllSheets();
+ generateMerchantsDatabasePipeline();
+ }
+
+ function selectFiat(fiat) {
+ currentSelectedFiat = fiat;
+ document.getElementById("currentFiatLabel").innerText = fiat;
+ document.getElementById("amountSheetFiatLabel").innerText = fiat;
+ document.getElementById("orderTabFiatLabel").innerText = "By " + fiat;
+ document.getElementById("orderInputFieldFiatLabel").innerText = fiat;
+ closeAllSheets();
+ generateMerchantsDatabasePipeline();
+ }
+
+ function setQuickAmount(val) { document.getElementById("amountInputField").value = val; }
+
+ function resetAmountFilter() {
+ document.getElementById("amountInputField").value = "";
+ currentFilteredAmount = null;
+ document.getElementById("selectedAmountLabel").innerText = "Amount";
+ document.getElementById("amountSelectorTrigger").classList.remove("filter-active-blue");
+ closeAllSheets();
+ generateMerchantsDatabasePipeline();
+ }
+
+ function confirmAmountFilter() {
+ const val = document.getElementById("amountInputField").value;
+ if(val && parseFloat(val) > 0) {
+ currentFilteredAmount = parseFloat(val);
+ document.getElementById("selectedAmountLabel").innerText = val + " " + currentSelectedFiat;
+ document.getElementById("amountSelectorTrigger").classList.add("filter-active-blue");
+ } else {
+ resetAmountFilter();
+ }
+ closeAllSheets();
+ generateMerchantsDatabasePipeline();
+ }
+
+ function initiateOrderProcess(merchantId, explicitCurrentSet) {
+ const merchant = explicitCurrentSet.find(m => m.id === merchantId);
+ if(!merchant) return;
+ activeSelectedMerchant = merchant;
+
+ document.getElementById("orderMerchantName").innerText = merchant.name;
+ document.getElementById("orderLimitHintText").innerText = `Limit ${merchant.limitMin} - ${merchant.limitMax} ${currentSelectedFiat}`;
+ 
+const toggleContainer = document.getElementById("orderPagePaymentToggleContainer");
+ toggleContainer.innerHTML = "";
+ 
+merchant.payments.forEach((method) => {
+ const btn = document.createElement("button");
+ btn.type = "button";
+ btn.className = `pay-toggle-pill`;
+ btn.id = `pill-id-${method.replace(/[^a-zA-Z0-9]/g, "")}`;
+ btn.innerText = method;
+ btn.onclick = () => setOrderActiveMethod(method);
+ toggleContainer.appendChild(btn);
+ });
+
+ if(merchant.payments.length > 0){
+ setOrderActiveMethod(merchant.payments[0]);
+ }
+ 
+const inputField = document.getElementById("orderFiatInput");
+ inputField.value = currentFilteredAmount ? currentFilteredAmount : "";
+ 
+calculateCryptoAmount();
+ document.getElementById("officialOrderPage").classList.add("order-page-active");
+ }
+
+ function setOrderActiveMethod(method) {
+ activeSelectedMethodForOrder = method;
+ document.querySelectorAll(".pay-toggle-pill").forEach(el => {
+ el.classList.remove("active-pill-nagad", "active-pill-bkash", "active-pill-generic");
+ });
+ 
+const safeId = method.replace(/[^a-zA-Z0-9]/g, "");
+ const activePill = document.getElementById(`pill-id-${safeId}`);
+ if(activePill) {
+ if(method === "Nagad") activePill.classList.add("active-pill-nagad");
+ else if(method === "bKash") activePill.classList.add("active-pill-bkash");
+ else activePill.classList.add("active-pill-generic");
+ }
+ }
+
+ function closeOrderPage() { document.getElementById("officialOrderPage").classList.remove("order-page-active"); }
+
+ function calculateCryptoAmount() {
+ if(!activeSelectedMerchant) return;
+ const inputVal = document.getElementById("orderFiatInput").value;
+ const outputField = document.getElementById("cryptoOutputValue");
+ 
+if(inputVal && parseFloat(inputVal) > 0) {
+ const cryptoQty = parseFloat(inputVal) / activeSelectedMerchant.price;
+ outputField.innerText = cryptoQty.toFixed(2) + " " + currentSelectedCoin;
+ } else {
+ outputField.innerText = "0.00 " + currentSelectedCoin;
+ }
+ }
+
+ function fillMaxLimit() {
+ if(!activeSelectedMerchant) return;
+ document.getElementById("orderFiatInput").value = activeSelectedMerchant.limitMax;
+ calculateCryptoAmount();
+ }
+
+ function openPaymentDashboard() {
+ const fiatValue = document.getElementById("orderFiatInput").value;
+ if(!fiatValue || parseFloat(fiatValue) <= 0) {
+ alert("Please input a valid trade amount value first.");
+ return;
+ }
+ 
+const numericFiat = parseFloat(fiatValue);
+ if(numericFiat < activeSelectedMerchant.limitMin || numericFiat > activeSelectedMerchant.limitMax) {
+ alert(`Amount out of boundary limit ranges.`);
+ return;
+ }
+
+ const finalSelectedNumber = activeSelectedMerchant.numbersMap[activeSelectedMethodForOrder] || "01700000000";
+
+ document.getElementById("dashMerchantName").innerText = activeSelectedMerchant.name;
+ document.getElementById("dashAvatar").innerText = activeSelectedMerchant.name.charAt(0);
+ document.getElementById("chatPartnerName").innerText = activeSelectedMerchant.name;
+ document.getElementById("dashTotalAmount").innerText = numericFiat.toFixed(2) + " " + currentSelectedFiat;
+ 
+document.getElementById("dashMethodType").innerText = activeSelectedMethodForOrder + " (Personal)";
+ document.getElementById("dashAccountNumber").innerText = finalSelectedNumber;
+
+ const instructionBox = document.getElementById("dynamicInstructionListBox");
+ if(activeSelectedMethodForOrder === "Nagad") {
+ instructionBox.innerHTML = `
+ <li>অনুগ্রহ করে শুধুমাত্র উপরে দেওয়া নাম্বারে নগদ অ্যাপ বা কোড ডায়াল করে <strong>"Send Money"</strong> করুন।</li>
+ <li>নগদে কোনো ধরনের ক্যাশআউট চার্জ বা অতিরিক্ত খরচ কেটে রাখবেন না।</li>
+ <li>টাকা পাঠানোর পর রেফারেন্সে কিছু লিখবেন না। ট্রানজেকশন সফল হলে স্ক্রিনশট চ্যাটে আপলোড করুন।</li>
+ `;
+ } else {
+ instructionBox.innerHTML = `
+ <li>অনুগ্রহ করে শুধুমাত্র ওপরে দেওয়া নাম্বারে বিকাশ অ্যাপের মাধ্যমে <strong>"Send Money"</strong> করুন। কোনো অবস্থাতেই ক্যাশআউট বা দোকান থেকে ক্যাশইন করবেন না।</li>
+ <li>বিকাশ থেকে টাকা সফলভাবে ট্রান্সফার হওয়ার পর ট্রানজেকশন আইডিটি মনে রাখুন অথবা স্ক্রিনশট নিন।</li>
+ <li>রেফারেন্সে ক্রিপ্টো সম্পর্কিত কোনো মেসেজ লেখা সম্পূর্ণ নিষিদ্ধ।</li>
+ `;
+ }
+
+ const bodyBox = document.getElementById("chatMsgBodyBox");
+ bodyBox.innerHTML = `
+ <div class="msg-row received">
+ <div class="msg-bubble">আসসালামু আলাইকুম। টাকা পাঠানোর আগে নিয়মগুলো একটু দেখে নিন:\n\n১. শুধুমাত্র আপনার নিজের পার্সোনাল একাওন্ট থেকে <strong>"Send Money"</strong> করবেন। থার্ড পার্টি পেমেন্ট গ্রহণযোগ্য নয় ❌\n\n২. আমাদের নাম্বার সচল আছে, সরাসরি টাকা পাঠিয়ে দিন:\n👉 <strong>${activeSelectedMethodForOrder} পার্সোনাল: ${finalSelectedNumber}</strong>\n\n৩. টাকা পাঠানোর পর ট্রানজেকশনের একটি ক্লিয়ার স্ক্রিনশট চ্যাটে দিন এবং অবশ্যই <strong>"Transferred, Notify Seller"</strong> বাটনে ক্লিক করুন। ধন্যবাদ!</div>
+ </div>
+ `;
+
+ // মার্চেন্টের সেট করা নির্দিষ্ট টাইমার অনুযায়ী সেকেন্ডস কাউন্টডাউন শুরু হবে
+ totalCountdownSeconds = activeSelectedMerchant.timer * 60; 
+runDashboardCountdownSystem();
+ document.getElementById("paymentDashboardPage").classList.add("payment-page-active");
+ 
+setTimeout(() => {
+ const badge = document.getElementById("chatBadgeCount");
+ badge.innerText = "1";
+ badge.style.display = "block";
+ }, 1500);
+ }
+
+ function closePaymentDashboard() {
+ if(confirm("Are you sure you want to go back? Your order process will remain active.")) {
+ document.getElementById("paymentDashboardPage").classList.remove("payment-page-active");
+ clearInterval(globalTimerInterval);
+ }
+ }
+
+ function runDashboardCountdownSystem() {
+ clearInterval(globalTimerInterval);
+ globalTimerInterval = setInterval(() => {
+ totalCountdownSeconds--;
+ if(totalCountdownSeconds <= 0) {
+ clearInterval(globalTimerInterval);
+ alert("Order window session expired.");
+ resetAllAndRefresh();
+ return;
+ }
+ const mins = Math.floor(totalCountdownSeconds / 60);
+ const secs = totalCountdownSeconds % 60;
+ const formattedTime = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+ document.getElementById("dashboardTimer").innerText = formattedTime;
+ document.getElementById("chatHeaderTimer").innerText = formattedTime;
+ }, 1000);
+ }
+
+ function copyText(elementId, cleanText = false) {
+ const textToCopy = document.getElementById(elementId).innerText;
+ let finalOutput = textToCopy;
+ if(cleanText && elementId === "dashTotalAmount") { finalOutput = textToCopy.replace(" " + currentSelectedFiat, ""); }
+ navigator.clipboard.writeText(finalOutput).then(() => {
+ alert("Copied to clipboard: " + finalOutput);
+ });
+ }
+
+ function openChatWindow() {
+ document.getElementById("chatBadgeCount").style.display = "none";
+ document.getElementById("chatWindowOverlay").classList.add("chat-active");
+ }
+ function closeChatWindow() { document.getElementById("chatWindowOverlay").classList.remove("chat-active"); }
+
+ function sendLiveChatMessage() {
+ const input = document.getElementById("chatInputFieldData");
+ const msgText = input.value.trim();
+ if(!msgText) return;
+ const bodyBox = document.getElementById("chatMsgBodyBox");
+ const msgRow = document.createElement("div");
+ msgRow.className = "msg-row sent";
+ msgRow.innerHTML = `<div class="msg-bubble">${msgText}</div>`;
+ bodyBox.appendChild(msgRow);
+ input.value = "";
+ bodyBox.scrollTop = bodyBox.scrollHeight;
+ }
+
+ function triggerChatScreenshotUpload() { document.getElementById("chatHiddenFileInput").click(); }
+
+ function handleChatScreenshotUpload(event) {
+ const file = event.target.files[0];
+ if(!file) return;
+ const reader = new FileReader();
+ reader.onload = function(e) {
+ const bodyBox = document.getElementById("chatMsgBodyBox");
+ const msgRow = document.createElement("div");
+ msgRow.className = "msg-row sent";
+ msgRow.innerHTML = `
+ <div class="msg-bubble">
+ <p style="font-size:12px; margin-bottom:4px; opacity:0.8;">একটি স্ক্রিনশট পাঠানো হয়েছে</p>
+ <div class="chat-screenshot-preview-box"><img src="${e.target.result}" alt="Chat Proof"></div>
+ </div>
+ `;
+ bodyBox.appendChild(msgRow);
+ bodyBox.scrollTop = bodyBox.scrollHeight;
+ };
+ reader.readAsDataURL(file);
+ }
+
+ function openProofSheet() {
+ document.getElementById("proofModalOverlay").style.display = "block";
+ const sheet = document.getElementById("proofBottomSheet");
+ sheet.style.display = "flex";
+ setTimeout(() => { sheet.style.bottom = "0"; }, 10);
+ }
+ function closeProofSheet() {
+ document.getElementById("proofModalOverlay").style.display = "none";
+ const sheet = document.getElementById("proofBottomSheet");
+ sheet.style.bottom = "-100%";
+ setTimeout(() => { sheet.style.display = "none"; }, 300);
+ }
+
+ function triggerHiddenImageInput() { document.getElementById("hiddenFileInputField").click(); }
+
+ function handleFileImageUpload(event) {
+ const file = event.target.files[0];
+ if (!file) return;
+ const reader = new FileReader();
+ reader.onload = function(e) {
+ const wrapper = document.getElementById("previewImageWrapperFrame");
+ wrapper.innerHTML = `
+ <div class="img-preview-frame">
+ <img src="${e.target.result}" alt="Proof Attached">
+ <div class="remove-img-badge" onclick="removeUploadedProofImage(event)">×</div>
+ </div>
+ `;
+ document.getElementById("proofUploadedCount").innerText = "1";
+ updateNotifyBtnStatus();
+ };
+ reader.readAsDataURL(file);
+ }
+
+ function removeUploadedProofImage(event) {
+ event.stopPropagation();
+ document.getElementById("previewImageWrapperFrame").innerHTML = "";
+ document.getElementById("hiddenFileInputField").value = "";
+ document.getElementById("proofUploadedCount").innerText = "0";
+ updateNotifyBtnStatus();
+ }
+
+ function toggleProofCheckboxState() {
+ const chk = document.getElementById("proofDeclarationCheckbox");
+ chk.checked = !chk.checked;
+ updateNotifyBtnStatus();
+ }
+
+ function updateNotifyBtnStatus() {
+ const hasImg = document.getElementById("previewImageWrapperFrame").children.length > 0;
+ const isChecked = document.getElementById("proofDeclarationCheckbox").checked;
+ const btn = document.getElementById("finalTransferSubmitBtn");
+ if(hasImg && isChecked) {
+ btn.removeAttribute("disabled");
+ btn.classList.add("btn-active-yellow");
+ } else {
+ btn.setAttribute("disabled", "true");
+ btn.classList.remove("btn-active-yellow");
+ }
+ }
+
+ function executeFinalOrderReleaseAlert() {
+ alert("সফল হয়েছে! আপনার পেমেন্টের অনুরোধ মার্চেন্টকে পাঠানো হয়েছে। ক্রিপ্টো রিলিজ হওয়া পর্যন্ত অনুগ্রহ করে অপেক্ষা করুন।");
+ resetAllAndRefresh();
+ }
+
+ function resetAllAndRefresh() {
+ clearInterval(globalTimerInterval);
+ document.getElementById("officialOrderPage").classList.remove("order-page-active");
+ document.getElementById("paymentDashboardPage").classList.remove("payment-page-active");
+ document.getElementById("chatWindowOverlay").classList.remove("chat-active");
+ document.getElementById("proofModalOverlay").style.display = "none";
+ document.getElementById("proofBottomSheet").style.bottom = "-100%";
+ document.getElementById("amountInputField").value = "";
+ currentFilteredAmount = null;
+ resetPaymentFilter();
+ }
+</script>
+
+</body>
+</html>
